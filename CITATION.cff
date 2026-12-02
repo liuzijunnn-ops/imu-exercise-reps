@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+title: "imu-exercise-reps: strength-training repetition counting and set segmentation from wearable IMU"
+message: If you use this software, please cite it and the MM-Fit dataset paper.
+type: software
+authors:
+  - family-names: Liu
+    given-names: Zijun
+license: MIT
+version: 0.1.0
