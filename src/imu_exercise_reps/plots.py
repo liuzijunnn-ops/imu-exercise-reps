@@ -6,6 +6,14 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import os
+import matplotlib
+
+# These modules only write PNG files. Use a non-interactive backend unless
+# the caller already chose one (e.g. MPLBACKEND=TkAgg).
+if os.environ.get("MPLBACKEND") is None:
+    matplotlib.use("Agg")
+
 from matplotlib import pyplot as plt
 
 from imu_exercise_reps.constants import EXERCISE_DISPLAY, EXERCISES

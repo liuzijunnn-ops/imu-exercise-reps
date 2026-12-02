@@ -83,7 +83,7 @@ def _http_range(url: str, start: int, end: int, retries: int = 5) -> bytes:
                 url,
                 headers={
                     "Range": f"bytes={start}-{end}",
-                    "User-Agent": "imu-exercise-reps/0.1 (research download)",
+                    "User-Agent": "imu-exercise-reps/0.1.1 (research download)",
                 },
             )
             with urllib.request.urlopen(req, timeout=120) as resp:

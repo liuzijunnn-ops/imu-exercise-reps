@@ -8,6 +8,20 @@ The evaluation below was produced by the commands in [Reproduce](#reproduce) on 
   <img src="figures/method_comparison.png" alt="Cross-subject counting MAE, set-segmentation F1, and end-to-end counting MAE for the peak-PCA baseline, the TCN, and the TCN-plus-peak pipeline" width="900">
 </p>
 
+## Quick start
+
+```bash
+git clone https://github.com/liuzijunnn-ops/imu-exercise-reps.git
+cd imu-exercise-reps
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+imu-exercise-reps demo      # synthetic workout; also: python -m imu_exercise_reps demo
+pytest
+```
+
+The demo is a smoke test on a synthetic workout, not the MM-Fit evaluation below. GitHub Actions runs `pytest` and `imu-exercise-reps demo` on Python 3.10 and 3.12. Full reproduction is in [Reproduce](#reproduce).
+
 ## Problem
 
 A watch can already record acceleration and angular velocity at the wrist. Turning that stream into a workout log still takes two decisions that people usually make by eye: when a set starts and ends, and how many repetitions were in it. Activity labels alone are not enough. The rest periods in a real session contain walking, racking weights, and other bursts of motion, and some exercises (alternating biceps curls, for example) do not look the same at the two wrists.
@@ -116,7 +130,7 @@ The energy-and-periodicity baseline is a weak set detector in the rest periods o
 
 ## Install
 
-Python 3.10 or later, plus a CPU or GPU build of PyTorch 2. From the repository root:
+See [Quick start](#quick-start) for a complete install. Python 3.10 or later, plus a CPU or GPU build of PyTorch 2, is required. From an already-cloned repository:
 
 ```bash
 python -m venv .venv
@@ -166,7 +180,8 @@ src/imu_exercise_reps/
   plots.py             # figure writers
   synthetic.py         # bundled demo workouts
   cli.py               # imu-exercise-reps download | preprocess | evaluate | run | demo
-tests/                 # unit tests on synthetic signals, metrics, and a short training step
+tests/                 # unit tests and a CLI demo smoke test (no download)
+.github/workflows/     # pytest + demo on Python 3.10 and 3.12
 figures/               # method comparison, per-exercise MAE, set F1, example workout
 results/               # CSVs, summary.md, and the TCN checkpoint used in this README
 ```
@@ -177,6 +192,6 @@ The **code** in this repository is [MIT](LICENSE). The **dataset** remains with 
 
 ## 中文简介
 
-本仓库在公开的 MM-Fit 数据集上，用左右腕表的加速度计和陀螺仪做力量训练的组分割和次数统计。数据按论文官方划分，主结果来自交叉被试测试集（w00、w05、w12、w13、w20），这些场次的被试不出现在训练或验证中。原始数据需按作者提供的方式自行下载，不包含在仓库中。
+本仓库在公开的 MM-Fit 数据集上，用左右腕表的加速度计和陀螺仪做力量训练的组分割和次数统计。数据按论文官方划分，主结果来自交叉被试测试集（w00、w05、w12、w13、w20），这些场次的被试不出现在训练或验证中。原始数据需按作者提供的方式自行下载，不包含在仓库中。安装后可先运行 `imu-exercise-reps demo`，使用合成训练课，不下载 MM-Fit。
 
 在已给出组起止时间的条件下，经典的主成分投影加峰值 / 自相关计数在全部 616 组上的平均绝对误差为 0.33 次，精确命中 78.6%，误差不超过 1 次的比例为 95.1%。交替弯举会按左右表分别计数再合并。能量加周期性的组分割在完整训练课中较弱（交叉被试组级 F1 为 0.404）。约 5.1 万参数的时序卷积网络把组级 F1 提高到 0.934，但弱监督的次数头并不好用。推荐流程是用该网络找组边界，再在预测出的组内使用经典计数器：交叉被试上端到端平均绝对误差从 6.07 降到 1.66 次/组。
